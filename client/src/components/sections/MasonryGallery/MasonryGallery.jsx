@@ -3,30 +3,50 @@ import "./MasonryGallery.css";
 import {Link} from "react-router-dom"
 import useRevealOnce from "../../../hooks/useRevealOnce";
 import { useLanguage } from "../../../utils/language";
+import { apiUrl } from "../../../utils/api";
+import { getCloudinaryUrl } from "../../../utils/cloudinary";
 
-import img1 from "../../../assets/images/gallery/gallery1.JPG";
-import img2 from "../../../assets/images/gallery/gallery2.JPG";
-import img3 from "../../../assets/images/gallery/gallery3.JPG";
-import img4 from "../../../assets/images/gallery/imagen1.JPG";
-import img5 from "../../../assets/images/gallery/imagen2.JPG";
-import img6 from "../../../assets/images/gallery/gallery6.JPG";
-import img7 from "../../../assets/images/gallery/gallery7.jpeg";
-import img8 from "../../../assets/images/gallery/gallery8.jpeg";
-import img9 from "../../../assets/images/gallery/gallery9.jpeg";
-import img10 from "../../../assets/images/gallery/gallery10.JPG";
-
-const images = [img1, img2, img3, img4, img5, img6, img7, img8, img9, img10];
-const dimensions = [[4000, 6000], [3000, 2000], [3000, 2000], [3000, 2000], [3000, 2000], [1332, 2000], [3000, 2000], [7008, 4672], [7008, 4672], [3000, 2000]];
 const rows = [[0, 1, 2], [3, 4], [5, 6, 7], [8, 9]];
 
 export default function MasonryGallery() {
   const [, t] = useLanguage();
   const sectionRef = useRef(null);
   useRevealOnce(sectionRef);
+  const [images, setImages] = useState([]);
+  const [galleryError, setGalleryError] = useState("");
 
   // ✅ lightbox
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadImages() {
+      try {
+        const response = await fetch(apiUrl("/api/gallery/portfolio"), { signal: controller.signal });
+        if (!response.ok) throw new Error("No se pudo cargar el portfolio");
+        const data = await response.json();
+        const selection = data.map(({ id, width, height }) => ({
+          id,
+          width: width || 3000,
+          height: height || 2000,
+          thumb: getCloudinaryUrl(id, { width: 800 }),
+          full: getCloudinaryUrl(id),
+        }));
+
+        for (let i = selection.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [selection[i], selection[j]] = [selection[j], selection[i]];
+        }
+
+        if (!controller.signal.aborted) setImages(selection.slice(0, 10));
+      } catch {
+        if (!controller.signal.aborted) setGalleryError("No se pudieron cargar las fotografías.");
+      }
+    }
+    loadImages();
+    return () => controller.abort();
+  }, []);
 
   const openLightbox = (idx) => {
     setActiveIndex(idx);
@@ -72,14 +92,15 @@ export default function MasonryGallery() {
           </p>
         </header>
 
+        {galleryError && <p role="status">{galleryError}</p>}
         <div className="mg__grid">
           {rows.map((row, rowIndex) => (
             <div className="home-portfolio__row" key={rowIndex}>
-          {row.map((idx, position) => (
+          {row.filter((idx) => images[idx]).map((idx, position) => (
             <figure
-              key={idx}
+              key={images[idx].id}
               className="mg__item"
-              style={{ "--photo-ratio": dimensions[idx][0] / dimensions[idx][1] }}
+              style={{ "--photo-ratio": images[idx].width / images[idx].height }}
               data-home-reveal
               data-reveal-delay={position * 90}
             >
@@ -89,8 +110,8 @@ export default function MasonryGallery() {
                 onClick={() => openLightbox(idx)}
                 aria-label={`${t.openPhoto} ${idx + 1}`}
               >
-                <img className="mg__img" src={images[idx]} alt={`Portfolio ${idx + 1}`} loading="lazy"
-                  width={dimensions[idx][0]} height={dimensions[idx][1]} />
+                <img className="mg__img" src={images[idx].thumb} alt={`Portfolio ${idx + 1}`} loading="lazy"
+                  width={images[idx].width} height={images[idx].height} decoding="async" />
               </button>
             </figure>
           ))}
@@ -122,7 +143,7 @@ export default function MasonryGallery() {
           </button>
 
           <figure className="lb__frame">
-            <img className="lb__img" src={images[activeIndex]} alt={`Foto ${activeIndex + 1}`} />
+            <img className="lb__img" src={images[activeIndex]?.full} alt={`Foto ${activeIndex + 1}`} />
           </figure>
 
           <button className="lb__nav lb__nav--right" aria-label={t.next} onClick={next}>

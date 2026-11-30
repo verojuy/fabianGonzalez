@@ -28,7 +28,9 @@ router.get("/:folderName", async (req, res) => {
 
     const images = resources.map(img => ({
       id: img.public_id,
-      url: img.secure_url
+      url: img.secure_url,
+      width: img.width,
+      height: img.height
     }));
 
     res.json(images);
