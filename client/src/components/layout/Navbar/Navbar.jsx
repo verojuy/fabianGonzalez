@@ -8,7 +8,7 @@ import { setLanguage, useLanguage, translations as languageTranslations } from "
 const translations = {
   ES: {
     works: "TRABAJOS",
-    portfolio: "PORTFOLIO",
+    portfolio: "PORFOLIO",
     stories: "STORIES",
     newsletter: "NEWSLETTER",
     about: "SOBRE MÍ",

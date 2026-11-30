@@ -16,7 +16,7 @@ const Footer = () => {
           />
 
           <nav className="ft__nav">
-            <a href="/portfolio">PORTFOLIO</a>
+            <a href="/portfolio">{t.portfolio}</a>
             <a href="/stories">{t.stories}</a>
           </nav>
         </div>

@@ -80,10 +80,10 @@ export default function MasonryGallery() {
   }, [lightboxOpen]);
 
   return (
-    <section className="mg home-portfolio" aria-label="Portfolio" id="portfolio" ref={sectionRef}>
+    <section className="mg home-portfolio" aria-label="Porfolio" id="portfolio" ref={sectionRef}>
       <div className="mg__wrap">
         <header className="mg__header">
-          <p className="mg__eyebrow" data-home-reveal>FABIÁN GONZÁLEZ · PORTFOLIO</p>
+          <p className="mg__eyebrow" data-home-reveal>FABIÁN GONZÁLEZ · PORFOLIO</p>
           <h1 className="mg__title" data-home-reveal data-reveal-delay="80">
             <span className="mg__titleEm">{t.portfolioTitle}</span>
           </h1>

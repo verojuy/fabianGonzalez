@@ -19,7 +19,7 @@ export default function Contact() {
     async function loadPhotos() {
       try {
         const response = await fetch(apiUrl("/api/gallery/portfolio"), { signal: controller.signal });
-        if (!response.ok) throw new Error("No se pudo cargar el portfolio");
+        if (!response.ok) throw new Error("No se pudo cargar el porfolio");
         const data = await response.json();
         if (controller.signal.aborted) return;
         setPhotos(data.slice(0, 9));
@@ -46,7 +46,7 @@ export default function Contact() {
       </div>
       <div className="contact-reveal__foreground">
     <section className="ct" aria-label="Contacto">
-      <div className="ct__strip" role="region" aria-label="Fotografías del portfolio" tabIndex={0}>
+      <div className="ct__strip" role="region" aria-label="Fotografías del porfolio" tabIndex={0}>
         {photoStatus && <p className="ct__stripStatus" role="status">{photoStatus}</p>}
         {photos.map((photo, index) => <img key={photo.id} className="ct__stripPhoto"
           src={photo.url.replace("/upload/", "/upload/f_auto,q_auto,w_500,c_limit/")}

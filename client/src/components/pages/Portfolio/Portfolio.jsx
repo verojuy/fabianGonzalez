@@ -109,15 +109,15 @@ export default function Portfolio() {
     return () => io.disconnect();
   }, [images]);
 
-  if (loading) return <div className="mg__status">Cargando portfolio...</div>;
+  if (loading) return <div className="mg__status">Cargando porfolio...</div>;
   if (error) return <div className="mg__status mg__status--error">{error}</div>;
 
   return (
     <>
-    <section className="mg" aria-label="Portfolio">
+    <section className="mg" aria-label="Porfolio">
       <div className="mg__wrap">
         <header className="mg__header">
-          <p className="mg__eyebrow">PORTFOLIO</p>
+          <p className="mg__eyebrow">PORFOLIO</p>
         </header>
 
         <div className="mg__grid">

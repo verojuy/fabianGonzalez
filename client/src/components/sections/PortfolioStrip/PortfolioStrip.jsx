@@ -11,7 +11,7 @@ export default function PortfolioStrip() {
     async function loadPhotos() {
       try {
         const response = await fetch(apiUrl("/api/gallery/portfolio"), { signal: controller.signal });
-        if (!response.ok) throw new Error("No se pudo cargar el portfolio");
+        if (!response.ok) throw new Error("No se pudo cargar el porfolio");
         const data = await response.json();
         if (controller.signal.aborted) return;
         const selection = [...data];
@@ -30,7 +30,7 @@ export default function PortfolioStrip() {
   }, []);
 
   return (
-    <div className="portfolio-strip" role="region" aria-label="Fotografías del portfolio" tabIndex={0}>
+    <div className="portfolio-strip" role="region" aria-label="Fotografías del porfolio" tabIndex={0}>
       {status && <p className="portfolio-strip__status" role="status">{status}</p>}
       {photos.map((photo, index) => (
         <img key={photo.id} className="portfolio-strip__photo"
