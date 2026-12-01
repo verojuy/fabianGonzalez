@@ -13,7 +13,6 @@ export default function Portfolio() {
   const [error, setError] = useState(null);
   
   const itemRefs = useRef([]);
-  const [isVisible, setIsVisible] = useState([]);
   const [shouldLoad, setShouldLoad] = useState([]);
 
   // ✅ Lightbox state
@@ -45,7 +44,6 @@ export default function Portfolio() {
         }
 
         setImages(formattedImages);
-        setIsVisible(new Array(formattedImages.length).fill(false));
         setShouldLoad(new Array(formattedImages.length).fill(false));
       } catch (err) {
         console.error(err);
@@ -98,7 +96,6 @@ export default function Portfolio() {
           const idx = Number(entry.target.dataset.idx);
 
           setShouldLoad((p) => { const n = [...p]; n[idx] = true; return n; });
-          setIsVisible((p) => { const n = [...p]; n[idx] = true; return n; });
           io.unobserve(entry.target);
         });
       },
@@ -114,7 +111,7 @@ export default function Portfolio() {
 
   return (
     <>
-    <section className="mg" aria-label="Porfolio">
+    <section className="mg portfolio-gallery" aria-label="Porfolio">
       <div className="mg__wrap">
         <header className="mg__header">
           <p className="mg__eyebrow">PORFOLIO</p>
@@ -124,8 +121,7 @@ export default function Portfolio() {
           {images.map((img, idx) => (
             <figure
               key={img.id}
-              className={`mg__item ${isVisible[idx] ? "is-visible" : ""}`}
-              style={{ "--d": `${idx * 50}ms` }}
+              className="mg__item"
               data-idx={idx}
               ref={(el) => (itemRefs.current[idx] = el)}
             >

@@ -324,6 +324,13 @@
   padding: 2.5rem 1rem 4rem;
 }
 
+.portfolio-gallery .mg__item,
+.portfolio-gallery .mg__item.is-visible {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
 .mg__contactButton, .st__contactButton {
   display: inline-block;
   padding: .9rem 2.5rem;
