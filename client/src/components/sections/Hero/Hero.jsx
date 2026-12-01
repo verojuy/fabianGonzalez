@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { apiUrl } from "../../../utils/api";
+import { getCloudinaryUrl } from "../../../utils/cloudinary";
 import "./Hero.css";
+
+const INITIAL_HERO_ID = "1020_CECI_JUAN_jsvhjq_pqd1gw";
+const INITIAL_HERO_IMAGE = getCloudinaryUrl(INITIAL_HERO_ID, { width: 1600, crop: "limit" });
 
 export default function Hero() {
   const heroRef = useRef(null);
-  const [images, setImages] = useState([]);
-  const [status, setStatus] = useState("Cargando fotografías...");
+  const [images, setImages] = useState([INITIAL_HERO_IMAGE]);
 
   const [active, setActive] = useState(0);
   const [prev, setPrev] = useState(0);
@@ -52,16 +55,14 @@ export default function Hero() {
         if (!response.ok) throw new Error("No se pudo cargar el banner");
 
         const data = await response.json();
-        const urls = data.map((image) =>
-          image.url.replace("/upload/", "/upload/f_auto,q_auto/")
-        );
+        const urls = data
+          .filter((image) => image.id !== INITIAL_HERO_ID)
+          .map((image) => getCloudinaryUrl(image.id, { width: 1600, crop: "limit" }));
         if (controller.signal.aborted) return;
-        setImages(urls);
-        setStatus(urls.length ? "" : "No hay fotografías disponibles.");
+        setImages([INITIAL_HERO_IMAGE, ...urls]);
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error("Error al cargar el banner:", error);
-        setStatus("No se pudieron cargar las fotografías.");
       }
     }
 
@@ -89,7 +90,6 @@ export default function Hero() {
   return (
     <section className="hero" id="works" aria-label="Fotografías de bodas" ref={heroRef}>
       <div className="hero__depth">
-      {status && <p className="hero__status" role="status">{status}</p>}
       {images.length > 0 && <>
       <img
         className="hero__bg hero__bg--prev"
@@ -101,6 +101,9 @@ export default function Hero() {
       <img
         className="hero__bg hero__bg--active"
         src={images[active]}
+        loading="eager"
+        fetchPriority={active === 0 ? "high" : "auto"}
+        decoding="async"
         alt="Fotografía de boda de Fabián Gonzalez"
         style={{
           animationDuration: `${FADE_MS}ms`,
