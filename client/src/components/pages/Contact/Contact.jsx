@@ -6,8 +6,14 @@ import { useLanguage } from "../../../utils/language";
 import "./Contact.css";
 
 export default function Contact() {
-  const [, t] = useLanguage();
+  const [currentLang, t] = useLanguage();
   const [photos, setPhotos] = useState([]);
+  const [sendState, setSendState] = useState("idle");
+  const sendMessages = {
+    ES: { sending: "Enviando mensaje…", sent: "¡Mensaje enviado! Gracias por escribir.", error: "No se pudo enviar el mensaje. Intentá nuevamente más tarde." },
+    EN: { sending: "Sending message…", sent: "Message sent. Thank you for reaching out.", error: "The message could not be sent. Please try again later." },
+    IT: { sending: "Invio del messaggio…", sent: "Messaggio inviato. Grazie per averci scritto.", error: "Impossibile inviare il messaggio. Riprova più tardi." },
+  }[currentLang] || { sending: "Sending…", sent: "Message sent.", error: "Could not send the message." };
   const [photoStatus, setPhotoStatus] = useState("Cargando fotografías...");
 
   useEffect(() => {
@@ -34,9 +40,40 @@ export default function Contact() {
     return () => controller.abort();
   }, []);
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    alert("Formulario enviado (demo). Luego lo conectamos al envío real.");
+    const form = e.currentTarget;
+    const templateParams = Object.fromEntries(new FormData(form).entries());
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+    if (!serviceId || !templateId || !publicKey) {
+      console.error("Falta configurar EmailJS en las variables VITE_EMAILJS_*.");
+      setSendState("error");
+      return;
+    }
+
+    setSendState("sending");
+    try {
+      const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_id: serviceId,
+          template_id: templateId,
+          user_id: publicKey,
+          template_params: templateParams,
+        }),
+      });
+
+      if (!response.ok) throw new Error(`EmailJS respondió ${response.status}`);
+      form.reset();
+      setSendState("sent");
+    } catch (error) {
+      console.error("No se pudo enviar el formulario de contacto:", error);
+      setSendState("error");
+    }
   };
 
   return (
@@ -90,7 +127,14 @@ export default function Contact() {
               <p id="contact-message-help" className="ct__note">{t.note}</p>
               <textarea id="contact-message" className="ct__textarea" name="message" aria-describedby="contact-message-help" rows={5} />
             </div>
-            <button className="ct__submit" type="submit">{t.send}</button>
+            <button className="ct__submit" type="submit" disabled={sendState === "sending"}>
+              {sendState === "sending" ? sendMessages.sending : t.send}
+            </button>
+            {sendState !== "idle" && (
+              <p className={`ct__formStatus ct__formStatus--${sendState}`} role="status" aria-live="polite">
+                {sendMessages[sendState]}
+              </p>
+            )}
           </form>
         </div>
       </div>

@@ -57,7 +57,7 @@ export default function Testimonials({ children }) {
 
   useEffect(() => {
     if (!inView || !pageVisible) return;
-    const interval = setInterval(() => setTick((value) => value + 1), 15000);
+    const interval = setInterval(() => setTick((value) => value + 1), 8000);
     return () => clearInterval(interval);
   }, [inView, pageVisible]);
 
